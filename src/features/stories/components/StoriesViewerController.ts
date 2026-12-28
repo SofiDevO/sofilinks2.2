@@ -2,6 +2,7 @@ import type { Story, Comment } from "../types/stories.types";
 import { storiesService } from "../services/stories.service";
 
 const MAX_STATIC_DURATION_MS = 10_000;
+const VIDEO_AUTOPLAY_DELAY_MS = 150;
 
 export class StoriesViewerController {
   private modal: HTMLElement;
@@ -12,6 +13,7 @@ export class StoriesViewerController {
   private btnPrev: HTMLButtonElement;
   private btnNext: HTMLButtonElement;
   private shareBtn: HTMLButtonElement | null;
+  private unmuteBtn: HTMLButtonElement | null;
   private triggerBtn: HTMLElement | null;
   private standalone = false;
 
@@ -33,6 +35,7 @@ export class StoriesViewerController {
   private stories: Story[] = [];
   private currentIndex = 0;
   private progressTimer: ReturnType<typeof setTimeout> | null = null;
+  private videoPlayTimer: ReturnType<typeof setTimeout> | null = null;
   private loaded = false;
   private isOpen = false;
 
@@ -56,6 +59,7 @@ export class StoriesViewerController {
     this.btnPrev = document.getElementById("stories-prev") as HTMLButtonElement;
     this.btnNext = document.getElementById("stories-next") as HTMLButtonElement;
     this.shareBtn = document.getElementById("stories-share-btn") as HTMLButtonElement | null;
+    this.unmuteBtn = document.getElementById("stories-unmute-btn") as HTMLButtonElement | null;
     this.triggerBtn = document.getElementById("story-avatar-btn");
     this.standalone = this.modal.dataset.standalone === "true";
 
@@ -143,6 +147,11 @@ export class StoriesViewerController {
     this.shareBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
       this.handleShare();
+    });
+
+    this.unmuteBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this.unmuteActiveVideo();
     });
 
     this.btnPrev.addEventListener("click", (e) => {
@@ -247,12 +256,53 @@ export class StoriesViewerController {
   }
 
   private stopActiveMedia() {
+    this.clearVideoPlayTimer();
+    this.hideUnmuteButton();
     const video = this.getActiveVideo();
     if (video) {
       video.pause();
       video.src = "";
       video.load();
     }
+  }
+
+  private clearVideoPlayTimer() {
+    if (this.videoPlayTimer) {
+      clearTimeout(this.videoPlayTimer);
+      this.videoPlayTimer = null;
+    }
+  }
+
+  private showUnmuteButton() {
+    if (this.unmuteBtn) this.unmuteBtn.hidden = false;
+  }
+
+  private hideUnmuteButton() {
+    if (this.unmuteBtn) this.unmuteBtn.hidden = true;
+  }
+
+  private unmuteActiveVideo() {
+    const video = this.getActiveVideo();
+    if (!video) {
+      this.hideUnmuteButton();
+      return;
+    }
+
+    video.muted = false;
+    video.volume = 1;
+
+    if (video.paused) {
+      this.hideUnmuteButton();
+      return;
+    }
+
+    video
+      .play()
+      .then(() => this.hideUnmuteButton())
+      .catch(() => {
+        video.muted = true;
+        this.showUnmuteButton();
+      });
   }
 
   private clearTimers() {
@@ -675,7 +725,6 @@ export class StoriesViewerController {
   private renderVideoStory(story: Story, container: HTMLElement) {
     const video = document.createElement("video");
     video.src = story.mediaUrl ?? "";
-    video.autoplay = true;
     video.muted = false;
     video.loop = false;
     video.playsInline = true;
@@ -700,13 +749,24 @@ export class StoriesViewerController {
     });
 
     container.appendChild(video);
-    
-    // Autoplay fallback: if mobile blocks unmuted play, catch the error and retry muted
-    video.play().catch((err) => {
-      console.warn("Autoplay blocked, retrying muted...", err);
-      video.muted = true;
-      video.play().catch((e) => console.error("Play failed even when muted:", e));
-    });
+
+    // Small delay before playing so the media element is attached and ready,
+    // which lets the video start with audio whenever the browser allows it.
+    this.clearVideoPlayTimer();
+    this.videoPlayTimer = setTimeout(() => {
+      this.videoPlayTimer = null;
+      if (!video.isConnected || !this.isOpen || this.isPaused) return;
+
+      // Autoplay fallback: if the browser blocks unmuted play (for example on a shared link
+      // opened without a user gesture), play muted and offer a button to enable sound.
+      video.play().catch((err) => {
+        if (!video.isConnected) return;
+        console.warn("Autoplay blocked, retrying muted...", err);
+        video.muted = true;
+        this.showUnmuteButton();
+        video.play().catch((e) => console.error("Play failed even when muted:", e));
+      });
+    }, VIDEO_AUTOPLAY_DELAY_MS);
   }
 
   // --- Story navigation ---
