@@ -426,7 +426,7 @@ export class StoriesViewerController {
     const url = `${window.location.origin}/stories/${story.id}`;
     const shareData = {
       title: "Story de Sofi",
-      text: "Mira esta story de Sofi",
+      text: "He publicado una nueva story",
       url,
     };
 
