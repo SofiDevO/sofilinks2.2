@@ -11,7 +11,9 @@ export class StoriesViewerController {
   private btnClose: HTMLElement;
   private btnPrev: HTMLButtonElement;
   private btnNext: HTMLButtonElement;
+  private shareBtn: HTMLButtonElement | null;
   private triggerBtn: HTMLElement | null;
+  private standalone = false;
 
   private replyForm: HTMLFormElement;
   private replyInput: HTMLInputElement;
@@ -53,7 +55,9 @@ export class StoriesViewerController {
     this.btnClose = document.getElementById("stories-close")!;
     this.btnPrev = document.getElementById("stories-prev") as HTMLButtonElement;
     this.btnNext = document.getElementById("stories-next") as HTMLButtonElement;
+    this.shareBtn = document.getElementById("stories-share-btn") as HTMLButtonElement | null;
     this.triggerBtn = document.getElementById("story-avatar-btn");
+    this.standalone = this.modal.dataset.standalone === "true";
 
     this.replyForm = document.getElementById("stories-reply-form") as HTMLFormElement;
     this.replyInput = document.getElementById("stories-reply-input") as HTMLInputElement;
@@ -85,12 +89,43 @@ export class StoriesViewerController {
       this.buildProgressSegments();
 
       this.initEvents();
+
+      const requestedId = this.getRequestedStoryId();
+      if (requestedId) {
+        const requestedIndex = this.stories.findIndex((story) => story.id === requestedId);
+        if (requestedIndex >= 0) {
+          this.openModal(requestedIndex);
+        } else if (this.standalone) {
+          this.showUnavailableState();
+        } else {
+          this.checkAutoOpen();
+        }
+        return;
+      }
+
       this.checkAutoOpen();
     } else {
       this.stories = [];
       this.loaded = true;
-      this.deactivateTrigger();
+      if (this.getRequestedStoryId() && this.standalone) {
+        this.showUnavailableState();
+      } else {
+        this.deactivateTrigger();
+      }
     }
+  }
+
+  private getRequestedStoryId(): string | null {
+    const fromModal = this.modal.dataset.storyId?.trim();
+    if (fromModal) return fromModal;
+
+    const fromQuery = new URLSearchParams(window.location.search).get("story")?.trim();
+    return fromQuery || null;
+  }
+
+  private showUnavailableState() {
+    const unavailable = document.getElementById("story-unavailable");
+    if (unavailable) unavailable.hidden = false;
   }
 
   private deactivateTrigger() {
@@ -104,6 +139,11 @@ export class StoriesViewerController {
 
   private initEvents() {
     this.triggerBtn?.addEventListener("click", () => this.openModal());
+
+    this.shareBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this.handleShare();
+    });
 
     this.btnPrev.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -288,7 +328,7 @@ export class StoriesViewerController {
 
   // --- Modal lifecycle ---
 
-  private openModal() {
+  private openModal(index = 0) {
     if (this.isOpen) return;
     if (this.stories.length === 0) return;
     
@@ -297,7 +337,7 @@ export class StoriesViewerController {
     this.modal.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
     this.animatedStories.clear(); // Reset anim state
-    this.goToStory(0);
+    this.goToStory(index);
   }
 
   private closeModal() {
@@ -314,6 +354,76 @@ export class StoriesViewerController {
     // Clear input
     this.replyInput.value = "";
     this.replySend.disabled = true;
+
+    if (this.standalone) {
+      window.location.href = "/";
+      return;
+    }
+
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("story")) {
+      url.searchParams.delete("story");
+      window.history.replaceState(window.history.state, "", url.toString());
+    }
+  }
+
+  // --- Share & URL sync ---
+
+  private async handleShare() {
+    const story = this.stories[this.currentIndex];
+    if (!story) return;
+
+    const url = `${window.location.origin}/stories/${story.id}`;
+    const shareData = {
+      title: "Story de Sofi",
+      text: "Mira esta story de Sofi",
+      url,
+    };
+
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (error: any) {
+        if (error?.name === "AbortError") return;
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(url);
+      this.showShareToast("Enlace copiado");
+    } catch {
+      this.showShareToast("No se pudo copiar el enlace");
+    }
+  }
+
+  private showShareToast(message: string) {
+    const existing = this.viewport.querySelector(".story-share-toast");
+    if (existing) existing.remove();
+
+    const toast = document.createElement("div");
+    toast.className = "story-share-toast";
+    toast.textContent = message;
+    this.viewport.appendChild(toast);
+
+    window.setTimeout(() => toast.remove(), 2200);
+  }
+
+  private syncUrlWithStory(storyId: string) {
+    const url = new URL(window.location.href);
+    const isStoryPath = /^\/stories\/[^/]+\/?$/.test(url.pathname);
+    const hasStoryQuery = url.searchParams.has("story");
+
+    if (!isStoryPath && !hasStoryQuery) return;
+
+    if (isStoryPath) {
+      url.pathname = `/stories/${storyId}`;
+    }
+    if (hasStoryQuery) {
+      url.searchParams.set("story", storyId);
+    }
+
+    window.history.replaceState(window.history.state, "", url.toString());
   }
 
   // --- Bottom Sheet comments panel ---
@@ -613,6 +723,8 @@ export class StoriesViewerController {
 
     const story = this.stories[index];
     if (!story) return;
+
+    this.syncUrlWithStory(story.id);
 
     this.track.innerHTML = "";
     const slide = document.createElement("div");

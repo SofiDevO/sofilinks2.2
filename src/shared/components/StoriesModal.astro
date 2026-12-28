@@ -3,11 +3,20 @@ import StoryHeader from "@features/stories/components/StoryHeader.astro";
 import StoryNavButtons from "@features/stories/components/StoryNavButtons.astro";
 import StoryFooter from "@features/stories/components/StoryFooter.astro";
 import StoryCommentsPanel from "@features/stories/components/StoryCommentsPanel.astro";
+
+interface Props {
+  storyId?: string;
+  standalone?: boolean;
+}
+
+const { storyId = "", standalone = false } = Astro.props;
 ---
 
 <div
   id="stories-modal"
   class="stories-modal"
+  data-story-id={storyId || undefined}
+  data-standalone={standalone ? "true" : undefined}
   aria-modal="true"
   aria-hidden="true"
   role="dialog"
@@ -189,6 +198,34 @@ import StoryCommentsPanel from "@features/stories/components/StoryCommentsPanel.
     100% {
       transform: translateY(-220px);
       opacity: 0;
+    }
+  }
+
+  .story-share-toast {
+    position: absolute;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%);
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(15, 10, 30, 0.92);
+    border: 1px solid rgba(168, 85, 247, 0.4);
+    color: #ffffff;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    z-index: 60;
+    pointer-events: none;
+    animation: story-toast-in 0.2s ease-out;
+  }
+
+  @keyframes story-toast-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 6px);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, 0);
     }
   }
 
