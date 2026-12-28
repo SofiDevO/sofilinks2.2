@@ -423,7 +423,7 @@ export class StoriesViewerController {
     const story = this.stories[this.currentIndex];
     if (!story) return;
 
-    const url = `${window.location.origin}/stories/${story.id}`;
+    const url = `${window.location.origin}/?story=${story.id}`;
     const shareData = {
       title: "Story de Sofi",
       text: "He publicado una nueva story",
@@ -461,18 +461,8 @@ export class StoriesViewerController {
 
   private syncUrlWithStory(storyId: string) {
     const url = new URL(window.location.href);
-    const isStoryPath = /^\/stories\/[^/]+\/?$/.test(url.pathname);
-    const hasStoryQuery = url.searchParams.has("story");
-
-    if (!isStoryPath && !hasStoryQuery) return;
-
-    if (isStoryPath) {
-      url.pathname = `/stories/${storyId}`;
-    }
-    if (hasStoryQuery) {
-      url.searchParams.set("story", storyId);
-    }
-
+    if (!url.searchParams.has("story")) return;
+    url.searchParams.set("story", storyId);
     window.history.replaceState(window.history.state, "", url.toString());
   }
 
