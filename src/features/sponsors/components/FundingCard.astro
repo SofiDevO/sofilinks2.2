@@ -1,0 +1,1231 @@
+---
+const FUNDING_BASE = "https://funding.sofidev.top";
+---
+
+<div
+  id="funding-cards"
+  class="funding-cards"
+  data-funding-base={FUNDING_BASE}
+>
+  <article
+    class="funding-panel funding-panel--hero"
+    aria-labelledby="funding-title"
+  >
+    <div class="funding-panel__glow funding-panel__glow--a" aria-hidden="true"></div>
+    <div class="funding-panel__glow funding-panel__glow--b" aria-hidden="true"></div>
+    <div class="funding-panel__pattern" aria-hidden="true"></div>
+
+    <div class="funding-hero">
+      <div class="funding-hero__copy">
+        <span class="funding-eyebrow">
+          <span class="funding-eyebrow__dot" aria-hidden="true"></span>
+          Apoya mis proyectos
+        </span>
+
+        <h3 id="funding-title" class="funding-hero__title">
+          Haz realidad mi
+          <span class="funding-hero__accent">siguiente meta</span>
+        </h3>
+
+        <p class="funding-hero__lead">
+          Tu apoyo se convierte en equipo, cosplay y mejores streams. Elige una
+          meta, desbloquea recompensas y deja tu mensaje en el muro de
+          reconocimiento.
+        </p>
+
+        <ul class="funding-features" aria-label="Lo que puedes hacer al apoyar">
+          <li>
+            <iconify-icon
+              icon="solar:target-bold-duotone"
+              width="16"
+              height="16"
+              aria-hidden="true"></iconify-icon>
+            <span>Metas con recompensas</span>
+          </li>
+          <li>
+            <iconify-icon
+              icon="solar:microphone-3-bold-duotone"
+              width="16"
+              height="16"
+              aria-hidden="true"></iconify-icon>
+            <span>Alertas TTS en OBS</span>
+          </li>
+          <li>
+            <iconify-icon
+              icon="solar:heart-angle-bold-duotone"
+              width="16"
+              height="16"
+              aria-hidden="true"></iconify-icon>
+            <span>Muro de reconocimiento</span>
+          </li>
+        </ul>
+
+        <div class="funding-hero__actions">
+          <a
+            class="funding-cta"
+            href={FUNDING_BASE}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <iconify-icon
+              icon="solar:heart-bold"
+              width="17"
+              height="17"
+              aria-hidden="true"></iconify-icon>
+            <span>Quiero apoyar</span>
+            <iconify-icon
+              icon="solar:arrow-right-linear"
+              width="16"
+              height="16"
+              aria-hidden="true"></iconify-icon>
+          </a>
+          <a
+            class="funding-link"
+            href={`${FUNDING_BASE}/top-donor`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ver el muro de reconocimiento
+          </a>
+        </div>
+      </div>
+
+      <div class="funding-hero__visual" aria-hidden="true">
+        <div class="funding-orb">
+          <span class="funding-orb__ring funding-orb__ring--one"></span>
+          <span class="funding-orb__ring funding-orb__ring--two"></span>
+          <span class="funding-orb__core">
+            <iconify-icon
+              icon="solar:heart-bold"
+              width="38"
+              height="38"></iconify-icon>
+          </span>
+          <span class="funding-orb__tag funding-orb__tag--top">TTS en vivo</span>
+          <span class="funding-orb__tag funding-orb__tag--bottom">Recompensas</span>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article
+    class="funding-panel funding-panel--loading"
+    data-funding-loading
+    aria-hidden="true"
+  >
+    <div class="funding-skeleton"></div>
+    <div class="funding-skeleton"></div>
+    <div class="funding-skeleton"></div>
+  </article>
+
+  <article
+    class="funding-panel funding-panel--goals"
+    data-funding-goals-section
+    aria-labelledby="funding-goals-title"
+    hidden
+  >
+    <div class="funding-panel__head">
+      <h3 id="funding-goals-title" class="funding-panel__title">
+        <iconify-icon
+          icon="solar:target-bold-duotone"
+          width="16"
+          height="16"
+          aria-hidden="true"></iconify-icon>
+        Metas activas
+      </h3>
+      <a
+        class="funding-panel__link"
+        href={FUNDING_BASE}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Ver todas
+        <iconify-icon
+          icon="solar:arrow-right-linear"
+          width="13"
+          height="13"
+          aria-hidden="true"></iconify-icon>
+      </a>
+    </div>
+    <div class="funding-goals-grid" data-funding-goals></div>
+  </article>
+
+  <article
+    class="funding-panel funding-panel--top"
+    data-funding-top-section
+    aria-labelledby="funding-top-title"
+    hidden
+  >
+    <div class="funding-panel__head">
+      <h3 id="funding-top-title" class="funding-panel__title">
+        <iconify-icon
+          icon="solar:cup-star-bold-duotone"
+          width="16"
+          height="16"
+          aria-hidden="true"></iconify-icon>
+        Top donante
+      </h3>
+    </div>
+    <div class="funding-donor" data-funding-top></div>
+  </article>
+
+  <article
+    class="funding-panel funding-panel--wall"
+    data-funding-wall-section
+    aria-labelledby="funding-wall-title"
+    hidden
+  >
+    <div class="funding-panel__head">
+      <h3 id="funding-wall-title" class="funding-panel__title">
+        <iconify-icon
+          icon="solar:chat-round-heart-bold-duotone"
+          width="16"
+          height="16"
+          aria-hidden="true"></iconify-icon>
+        Muro de reconocimiento
+      </h3>
+      <a
+        class="funding-panel__link"
+        href={`${FUNDING_BASE}/top-donor`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Ver muro
+        <iconify-icon
+          icon="solar:arrow-right-linear"
+          width="13"
+          height="13"
+          aria-hidden="true"></iconify-icon>
+      </a>
+    </div>
+    <ul class="funding-wall__list" data-funding-wall></ul>
+  </article>
+</div>
+
+<script>
+  interface FundingGoal {
+    id: string;
+    title: string;
+    imageUrl?: string | null;
+    targetAmount: number;
+    currentAmount: number;
+  }
+
+  interface FundingContributor {
+    userName: string;
+    profilePicture?: string | null;
+    total: number;
+    donationCount: number;
+  }
+
+  interface FundingMessage {
+    userName: string;
+    profilePicture?: string | null;
+    message: string;
+    amount: number;
+    type?: "goal" | "tip";
+  }
+
+  const CURRENCY_FORMATTER = new Intl.NumberFormat("es-MX", {
+    style: "currency",
+    currency: "MXN",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  });
+
+  const FETCH_TIMEOUT_MS = 8000;
+
+  function createEl(
+    tag: string,
+    className?: string,
+    text?: string,
+  ): HTMLElement {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function resolveImageUrl(value: string | null | undefined, base: string) {
+    if (!value) return null;
+    try {
+      const url = new URL(value, `${base}/`);
+      if (url.protocol === "https:" || url.protocol === "http:") {
+        return url.href;
+      }
+    } catch {
+      // Invalid URL: fall back to the initials avatar.
+    }
+    return null;
+  }
+
+  function initials(name: string) {
+    const clean = name.trim().replace(/^@/, "");
+    if (!clean) return "?";
+    return clean.slice(0, 2).toUpperCase();
+  }
+
+  function buildAvatar(
+    src: string | null | undefined,
+    name: string,
+    className: string,
+    base: string,
+  ) {
+    const wrapper = createEl("span", className);
+    const resolved = resolveImageUrl(src, base);
+
+    if (resolved) {
+      const img = document.createElement("img");
+      img.src = resolved;
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.width = 48;
+      img.height = 48;
+      img.addEventListener(
+        "error",
+        () => {
+          img.remove();
+          wrapper.textContent = initials(name);
+        },
+        { once: true },
+      );
+      wrapper.appendChild(img);
+    } else {
+      wrapper.textContent = initials(name);
+    }
+
+    return wrapper;
+  }
+
+  async function fetchJson<T>(url: string, signal: AbortSignal): Promise<T> {
+    const response = await fetch(url, {
+      signal,
+      headers: { Accept: "application/json" },
+      credentials: "omit",
+    });
+    if (!response.ok) {
+      throw new Error(`Funding API responded with ${response.status}`);
+    }
+    return (await response.json()) as T;
+  }
+
+  function initFundingCards() {
+    const root = document.getElementById("funding-cards");
+    if (!root) return;
+
+    const base = root.dataset.fundingBase || "https://funding.sofidev.top";
+    const loading = root.querySelector<HTMLElement>("[data-funding-loading]");
+    if (loading) loading.hidden = false;
+
+    function renderGoals(goals: FundingGoal[]) {
+      const section = root!.querySelector<HTMLElement>(
+        "[data-funding-goals-section]",
+      );
+      const grid = root!.querySelector<HTMLElement>("[data-funding-goals]");
+      if (!section || !grid) return;
+
+      const items = goals.slice(0, 3);
+      if (items.length === 0) {
+        section.hidden = true;
+        return;
+      }
+
+      grid.replaceChildren();
+
+      for (const goal of items) {
+        const link = createEl("a", "funding-goal") as HTMLAnchorElement;
+        link.href = `${base}/goals/${encodeURIComponent(goal.id)}`;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.setAttribute("aria-label", `Ver meta ${goal.title}`);
+
+        const cover = createEl("div", "funding-goal__cover");
+        const imageUrl = resolveImageUrl(goal.imageUrl, base);
+        if (imageUrl) {
+          const img = document.createElement("img");
+          img.src = imageUrl;
+          img.alt = "";
+          img.loading = "lazy";
+          img.decoding = "async";
+          img.addEventListener(
+            "error",
+            () => {
+              img.remove();
+            },
+            { once: true },
+          );
+          cover.appendChild(img);
+        }
+
+        const target = Number(goal.targetAmount) || 0;
+        const current = Number(goal.currentAmount) || 0;
+        const pct =
+          target > 0
+            ? Math.min(100, Math.max(0, Math.round((current / target) * 100)))
+            : 0;
+        cover.appendChild(createEl("span", "funding-goal__pct", `${pct}%`));
+        link.appendChild(cover);
+
+        const body = createEl("div", "funding-goal__body");
+        body.appendChild(createEl("h4", "funding-goal__title", goal.title));
+
+        const bar = createEl("div", "funding-goal__bar");
+        bar.setAttribute("role", "progressbar");
+        bar.setAttribute("aria-valuemin", "0");
+        bar.setAttribute("aria-valuemax", "100");
+        bar.setAttribute("aria-valuenow", String(pct));
+        bar.setAttribute("aria-label", `Progreso de ${goal.title}`);
+        const fill = createEl("span", "funding-goal__fill");
+        fill.style.width = `${pct}%`;
+        bar.appendChild(fill);
+        body.appendChild(bar);
+
+        const amounts = createEl("p", "funding-goal__amounts");
+        amounts.appendChild(
+          createEl("strong", undefined, CURRENCY_FORMATTER.format(current)),
+        );
+        amounts.appendChild(
+          createEl(
+            "span",
+            undefined,
+            ` de ${CURRENCY_FORMATTER.format(target)}`,
+          ),
+        );
+        body.appendChild(amounts);
+        link.appendChild(body);
+        grid.appendChild(link);
+      }
+
+      section.hidden = false;
+    }
+
+    function renderTopDonor(contributor: FundingContributor | null | undefined) {
+      const section = root!.querySelector<HTMLElement>(
+        "[data-funding-top-section]",
+      );
+      const body = root!.querySelector<HTMLElement>("[data-funding-top]");
+      if (!section || !body) return;
+
+      if (!contributor || !contributor.userName) {
+        section.hidden = true;
+        return;
+      }
+
+      body.replaceChildren();
+      body.appendChild(
+        buildAvatar(
+          contributor.profilePicture,
+          contributor.userName,
+          "funding-avatar funding-avatar--donor",
+          base,
+        ),
+      );
+
+      const info = createEl("div", "funding-donor__info");
+      const name = contributor.userName.trim().replace(/^@/, "");
+      info.appendChild(createEl("strong", "funding-donor__name", `@${name}`));
+
+      const count = Number(contributor.donationCount) || 0;
+      const total = Number(contributor.total) || 0;
+      info.appendChild(
+        createEl(
+          "span",
+          "funding-donor__meta",
+          `${CURRENCY_FORMATTER.format(total)} en ${count} ${
+            count === 1 ? "donación" : "donaciones"
+          }`,
+        ),
+      );
+      body.appendChild(info);
+
+      section.hidden = false;
+    }
+
+    function renderMessages(messages: FundingMessage[]) {
+      const section = root!.querySelector<HTMLElement>(
+        "[data-funding-wall-section]",
+      );
+      const list = root!.querySelector<HTMLElement>("[data-funding-wall]");
+      if (!section || !list) return;
+
+      const items = messages.slice(0, 3);
+      if (items.length === 0) {
+        section.hidden = true;
+        return;
+      }
+
+      list.replaceChildren();
+
+      for (const item of items) {
+        const li = createEl("li", "funding-wall__item");
+        const head = createEl("div", "funding-wall__head");
+
+        head.appendChild(
+          buildAvatar(
+            item.profilePicture,
+            item.userName,
+            "funding-avatar funding-avatar--small",
+            base,
+          ),
+        );
+
+        const authorName = (item.userName || "anónimo")
+          .trim()
+          .replace(/^@/, "");
+        head.appendChild(
+          createEl("span", "funding-wall__author", `@${authorName}`),
+        );
+
+        const amount = Number(item.amount);
+        if (Number.isFinite(amount) && amount > 0) {
+          head.appendChild(
+            createEl(
+              "span",
+              "funding-wall__amount",
+              CURRENCY_FORMATTER.format(amount),
+            ),
+          );
+        }
+        li.appendChild(head);
+
+        const text = (item.message || "").trim();
+        if (text) {
+          li.appendChild(createEl("p", "funding-wall__quote", `"${text}"`));
+        }
+        list.appendChild(li);
+      }
+
+      section.hidden = false;
+    }
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(
+      () => controller.abort(),
+      FETCH_TIMEOUT_MS,
+    );
+
+    Promise.allSettled([
+      fetchJson<{ goals?: FundingGoal[] }>(
+        `${base}/api/goals`,
+        controller.signal,
+      ),
+      fetchJson<{ contributor?: FundingContributor | null }>(
+        `${base}/api/stats/top-contributor`,
+        controller.signal,
+      ),
+      fetchJson<{ messages?: FundingMessage[] }>(
+        `${base}/api/messages?limit=3`,
+        controller.signal,
+      ),
+    ])
+      .then(([goalsResult, donorResult, messagesResult]) => {
+        const goals =
+          goalsResult.status === "fulfilled" &&
+          Array.isArray(goalsResult.value.goals)
+            ? goalsResult.value.goals
+            : [];
+        const contributor =
+          donorResult.status === "fulfilled"
+            ? donorResult.value.contributor
+            : null;
+        const messages =
+          messagesResult.status === "fulfilled" &&
+          Array.isArray(messagesResult.value.messages)
+            ? messagesResult.value.messages
+            : [];
+
+        renderGoals(goals);
+        renderTopDonor(contributor);
+        renderMessages(messages);
+      })
+      .finally(() => {
+        if (loading) loading.hidden = true;
+        window.clearTimeout(timeoutId);
+      });
+  }
+
+  initFundingCards();
+</script>
+
+<style is:global>
+  #funding-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+
+  #funding-cards [hidden] {
+    display: none !important;
+  }
+
+  #funding-cards .funding-panel {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #100a24;
+    color: #fff;
+    box-shadow: 0 20px 46px -20px rgba(20, 0, 48, 0.6);
+  }
+
+  #funding-cards .funding-panel--hero {
+    background:
+      radial-gradient(circle at 88% -10%, rgba(168, 85, 247, 0.32), transparent 48%),
+      radial-gradient(circle at 0% 110%, rgba(14, 165, 233, 0.24), transparent 50%),
+      #100a24;
+  }
+
+  #funding-cards .funding-panel--goals {
+    background:
+      radial-gradient(circle at 95% -20%, rgba(168, 85, 247, 0.22), transparent 52%),
+      #120b2a;
+  }
+
+  #funding-cards .funding-panel--top {
+    border-color: rgba(251, 191, 36, 0.22);
+    background:
+      radial-gradient(circle at 0% 0%, rgba(251, 191, 36, 0.16), transparent 55%),
+      radial-gradient(circle at 100% 100%, rgba(124, 58, 237, 0.22), transparent 55%),
+      #120b2a;
+  }
+
+  #funding-cards .funding-panel--wall {
+    background:
+      radial-gradient(circle at 0% 0%, rgba(14, 165, 233, 0.16), transparent 52%),
+      #120b2a;
+  }
+
+  #funding-cards .funding-panel--goals,
+  #funding-cards .funding-panel--top,
+  #funding-cards .funding-panel--wall {
+    padding: 1.15rem 1.25rem 1.25rem;
+  }
+
+  #funding-cards .funding-panel__glow {
+    position: absolute;
+    z-index: 0;
+    border-radius: 999px;
+    pointer-events: none;
+    filter: blur(62px);
+  }
+
+  #funding-cards .funding-panel__glow--a {
+    top: -150px;
+    right: -90px;
+    width: 330px;
+    height: 330px;
+    background: rgba(168, 85, 247, 0.42);
+  }
+
+  #funding-cards .funding-panel__glow--b {
+    bottom: -170px;
+    left: -110px;
+    width: 310px;
+    height: 310px;
+    background: rgba(14, 165, 233, 0.28);
+  }
+
+  #funding-cards .funding-panel__pattern {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-image: radial-gradient(
+      rgba(255, 255, 255, 0.16) 1px,
+      transparent 1px
+    );
+    background-size: 20px 20px;
+    opacity: 0.32;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse at 78% 0%, #000 0%, transparent 68%);
+    -webkit-mask-image: radial-gradient(
+      ellipse at 78% 0%,
+      #000 0%,
+      transparent 68%
+    );
+  }
+
+  #funding-cards .funding-hero {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.5rem 1.5rem 1.25rem;
+  }
+
+  #funding-cards .funding-hero__copy {
+    min-width: 0;
+  }
+
+  #funding-cards .funding-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.32rem 0.68rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    color: #e9d5ff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  #funding-cards .funding-eyebrow__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.16);
+    animation: funding-pulse 2.4s ease-in-out infinite;
+  }
+
+  #funding-cards .funding-hero__title {
+    margin: 0.7rem 0 0.55rem;
+    color: #fff;
+    font-size: clamp(1.55rem, 2.6vw, 2.1rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  #funding-cards .funding-hero__accent {
+    display: inline-block;
+    background: linear-gradient(100deg, #c4b5fd 0%, #f0abfc 45%, #7dd3fc 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+
+  #funding-cards .funding-hero__lead {
+    max-width: 52ch;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.74);
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  #funding-cards .funding-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0.95rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  #funding-cards .funding-features li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.38rem 0.62rem;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  #funding-cards .funding-features iconify-icon {
+    flex: 0 0 auto;
+    color: #c4b5fd;
+  }
+
+  #funding-cards .funding-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 1.1rem;
+  }
+
+  #funding-cards .funding-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 46px;
+    padding: 0.7rem 1.15rem;
+    border-radius: 12px;
+    background: linear-gradient(120deg, #7c3aed 0%, #a855f7 48%, #0ea5e9 100%);
+    box-shadow:
+      0 10px 24px -8px rgba(168, 85, 247, 0.8),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    color: #fff;
+    font-size: 0.92rem;
+    font-weight: 800;
+    text-decoration: none;
+    transition:
+      transform 0.18s ease,
+      box-shadow 0.18s ease,
+      filter 0.18s ease;
+  }
+
+  #funding-cards .funding-cta:hover {
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+    box-shadow:
+      0 14px 28px -8px rgba(168, 85, 247, 0.95),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+
+  #funding-cards .funding-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.55rem 0.35rem;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.35);
+    text-underline-offset: 4px;
+  }
+
+  #funding-cards .funding-link:hover {
+    color: #fff;
+    text-decoration-color: #fff;
+  }
+
+  #funding-cards .funding-cta:focus-visible,
+  #funding-cards .funding-link:focus-visible,
+  #funding-cards .funding-goal:focus-visible,
+  #funding-cards .funding-panel__link:focus-visible {
+    outline: 2px solid #7dd3fc;
+    outline-offset: 2px;
+  }
+
+  #funding-cards .funding-hero__visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 190px;
+    height: 190px;
+  }
+
+  #funding-cards .funding-orb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 170px;
+    height: 170px;
+  }
+
+  #funding-cards .funding-orb__ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px dashed rgba(255, 255, 255, 0.22);
+  }
+
+  #funding-cards .funding-orb__ring--one {
+    inset: 0;
+    animation: funding-spin 26s linear infinite;
+  }
+
+  #funding-cards .funding-orb__ring--two {
+    inset: 22px;
+    border-style: solid;
+    border-color: rgba(125, 211, 252, 0.25);
+    animation: funding-spin 18s linear infinite reverse;
+  }
+
+  #funding-cards .funding-orb__core {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, #c084fc, #7c3aed 45%, #2563eb 100%);
+    box-shadow:
+      0 0 0 10px rgba(168, 85, 247, 0.12),
+      0 18px 38px -10px rgba(124, 58, 237, 0.9);
+    color: #fff;
+    animation: funding-float 5s ease-in-out infinite;
+  }
+
+  #funding-cards .funding-orb__tag {
+    position: absolute;
+    z-index: 2;
+    padding: 0.28rem 0.55rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    background: rgba(16, 10, 36, 0.82);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.66rem;
+    font-weight: 700;
+    white-space: nowrap;
+    backdrop-filter: blur(8px);
+  }
+
+  #funding-cards .funding-orb__tag--top {
+    top: 6px;
+    right: -10px;
+  }
+
+  #funding-cards .funding-orb__tag--bottom {
+    bottom: 12px;
+    left: -18px;
+  }
+
+  #funding-cards .funding-panel--loading {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.25rem;
+  }
+
+  #funding-cards .funding-skeleton {
+    height: 56px;
+    border-radius: 14px;
+    background: linear-gradient(
+      100deg,
+      rgba(255, 255, 255, 0.05) 20%,
+      rgba(255, 255, 255, 0.12) 40%,
+      rgba(255, 255, 255, 0.05) 60%
+    );
+    background-size: 200% 100%;
+    animation: funding-shimmer 1.4s linear infinite;
+  }
+
+  #funding-cards .funding-panel__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+
+  #funding-cards .funding-panel__title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  #funding-cards .funding-panel__title iconify-icon {
+    flex: 0 0 auto;
+    color: #c4b5fd;
+  }
+
+  #funding-cards .funding-panel--top .funding-panel__title iconify-icon {
+    color: #fbbf24;
+  }
+
+  #funding-cards .funding-panel__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    flex: 0 0 auto;
+    color: #c4b5fd;
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  #funding-cards .funding-panel__link:hover {
+    color: #fff;
+  }
+
+  #funding-cards .funding-goals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.75rem;
+  }
+
+  #funding-cards .funding-goal {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.06);
+    color: inherit;
+    text-decoration: none;
+    transition:
+      transform 0.18s ease,
+      border-color 0.18s ease,
+      background 0.18s ease;
+  }
+
+  #funding-cards .funding-goal:hover {
+    border-color: rgba(196, 181, 253, 0.55);
+    background: rgba(255, 255, 255, 0.09);
+    transform: translateY(-3px);
+  }
+
+  #funding-cards .funding-goal__cover {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: linear-gradient(
+      135deg,
+      rgba(168, 85, 247, 0.35),
+      rgba(14, 165, 233, 0.25)
+    );
+  }
+
+  #funding-cards .funding-goal__cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  #funding-cards .funding-goal:hover .funding-goal__cover img {
+    transform: scale(1.06);
+  }
+
+  #funding-cards .funding-goal__pct {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    background: rgba(16, 10, 36, 0.78);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.2;
+    backdrop-filter: blur(6px);
+  }
+
+  #funding-cards .funding-goal__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+
+  #funding-cards .funding-goal__title {
+    margin: 0;
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  #funding-cards .funding-goal__bar {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  #funding-cards .funding-goal__fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #a855f7, #38bdf8);
+  }
+
+  #funding-cards .funding-goal__amounts {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.66);
+    font-size: 0.76rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  #funding-cards .funding-goal__amounts strong {
+    color: #fff;
+    font-weight: 700;
+  }
+
+  #funding-cards .funding-donor {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-width: 0;
+  }
+
+  #funding-cards .funding-avatar {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7c3aed, #0ea5e9);
+    color: #fff;
+    font-size: 0.86rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  #funding-cards .funding-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  #funding-cards .funding-avatar--small {
+    width: 30px;
+    height: 30px;
+    font-size: 0.68rem;
+  }
+
+  #funding-cards .funding-donor__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  #funding-cards .funding-donor__name {
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  #funding-cards .funding-donor__meta {
+    color: rgba(255, 255, 255, 0.66);
+    font-size: 0.8rem;
+    line-height: 1.35;
+  }
+
+  #funding-cards .funding-wall__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  #funding-cards .funding-wall__item {
+    padding: 0.85rem 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  #funding-cards .funding-wall__item:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  #funding-cards .funding-wall__item:last-child {
+    padding-bottom: 0;
+  }
+
+  #funding-cards .funding-wall__head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    margin-bottom: 0.35rem;
+  }
+
+  #funding-cards .funding-wall__author {
+    min-width: 0;
+    color: #fff;
+    font-size: 0.84rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  #funding-cards .funding-wall__amount {
+    flex: 0 0 auto;
+    margin-left: auto;
+    color: #fbbf24;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  #funding-cards .funding-wall__quote {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.86rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  @keyframes funding-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes funding-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+
+  @keyframes funding-shimmer {
+    to {
+      background-position: -200% 0;
+    }
+  }
+
+  @keyframes funding-pulse {
+    0%,
+    100% {
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.16);
+    }
+    50% {
+      box-shadow: 0 0 0 6px rgba(74, 222, 128, 0.06);
+    }
+  }
+
+  @media (max-width: 760px) {
+    #funding-cards .funding-hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      padding: 1.15rem 1rem 1rem;
+    }
+
+    #funding-cards .funding-hero__visual {
+      display: none;
+    }
+
+    #funding-cards .funding-panel--goals,
+    #funding-cards .funding-panel--top,
+    #funding-cards .funding-panel--wall {
+      padding: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #funding-cards .funding-eyebrow__dot,
+    #funding-cards .funding-orb__ring,
+    #funding-cards .funding-orb__core,
+    #funding-cards .funding-skeleton {
+      animation: none;
+    }
+
+    #funding-cards .funding-cta,
+    #funding-cards .funding-goal,
+    #funding-cards .funding-goal__cover img {
+      transition: none;
+    }
+  }
+</style>
