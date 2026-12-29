@@ -387,7 +387,10 @@ export class StoriesViewerController {
         });
       });
 
-      this.progressTimer = setTimeout(() => this.advanceStory(), this.remainingTime);
+      this.progressTimer = setTimeout(
+        () => this.advanceStory(),
+        this.remainingTime + (this.getActiveVideo() ? 1000 : 0),
+      );
     }
   }
 
@@ -1037,14 +1040,29 @@ export class StoriesViewerController {
     video.style.opacity = "0";
     video.style.transition = "opacity 0.2s ease-in-out";
 
+    let progressSynced = false;
+
     video.addEventListener("playing", () => {
       video.style.opacity = "1";
+
+      // Start the progress timer from actual playback, not metadata load,
+      // so buffering or autoplay delays cannot close the story early.
+      if (progressSynced) return;
+      if (!video.isConnected || video !== this.getActiveVideo()) return;
+      progressSynced = true;
+
+      const durationMs =
+        Number.isFinite(video.duration) && video.duration > 0
+          ? video.duration * 1000
+          : 0;
+      if (durationMs > 0) {
+        this.syncProgressBarDuration(durationMs, 1000);
+      }
     });
 
-    video.addEventListener("ended", () => this.advanceStory());
-    video.addEventListener("loadedmetadata", () => {
-      const durationMs = video.duration * 1000;
-      this.syncProgressBarDuration(durationMs);
+    video.addEventListener("ended", () => {
+      if (!video.isConnected || video !== this.getActiveVideo()) return;
+      this.advanceStory();
     });
 
     container.appendChild(video);
@@ -1142,7 +1160,7 @@ export class StoriesViewerController {
     this.progressTimer = setTimeout(() => this.advanceStory(), duration);
   }
 
-  private syncProgressBarDuration(durationMs: number) {
+  private syncProgressBarDuration(durationMs: number, extraWaitMs = 0) {
     this.clearTimers();
     const segments = this.progressBar.querySelectorAll(".story-progress-segment");
     const currentFill = segments[this.currentIndex]?.querySelector(
@@ -1164,7 +1182,7 @@ export class StoriesViewerController {
       });
     });
 
-    this.progressTimer = setTimeout(() => this.advanceStory(), durationMs);
+    this.progressTimer = setTimeout(() => this.advanceStory(), durationMs + extraWaitMs);
   }
 
   private advanceStory() {
