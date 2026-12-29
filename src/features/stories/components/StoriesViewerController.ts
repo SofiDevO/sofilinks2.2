@@ -50,6 +50,8 @@ export class StoriesViewerController {
   // Cache to track whether floating comments animation has run on current story load
   private animatedStories = new Set<string>();
   private activeBubbleTimers: number[] = [];
+  private notifiedCommentIds = new Set<string>();
+  private pendingBubbleTexts: string[] = [];
 
   // Realtime state
   private roomSocket: WebSocket | null = null;
@@ -208,6 +210,9 @@ export class StoriesViewerController {
     });
 
     this.replyForm.addEventListener("submit", (e) => this.submitComment(e));
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) this.flushPendingBubbles();
+    });
     this.likeBtn.addEventListener("click", (e) => {
       e.stopPropagation(); // Avoid screen pause
       this.handleLike();
@@ -416,6 +421,8 @@ export class StoriesViewerController {
     this.clearTimers();
     this.stopActiveMedia();
     this.currentComments = [];
+    this.notifiedCommentIds.clear();
+    this.pendingBubbleTexts = [];
     this.track.innerHTML = "";
     this.modal.classList.remove("is-open");
     this.modal.setAttribute("aria-hidden", "true");
@@ -669,16 +676,17 @@ export class StoriesViewerController {
         const comments: Comment[] = Array.isArray(event.comments) ? event.comments : [];
         this.currentComments = this.mergeComments([], comments);
         this.renderComments(storyId, true);
+        comments.forEach((comment) => this.notifyNewComment(comment));
         break;
       }
       case "comment_added": {
         const comment = event.comment as Comment | undefined;
-        if (!comment || this.currentComments.some((item) => item.id === comment.id)) break;
-        this.currentComments = this.mergeComments(this.currentComments, [comment]);
-        this.renderComments(storyId, false);
-        if (this.isOpen && !this.isPaused) {
-          this.spawnCommentBubble(comment.content);
+        if (!comment) break;
+        if (!this.currentComments.some((item) => item.id === comment.id)) {
+          this.currentComments = this.mergeComments(this.currentComments, [comment]);
+          this.renderComments(storyId, false);
         }
+        this.notifyNewComment(comment);
         break;
       }
       case "comment_deleted": {
@@ -817,9 +825,41 @@ export class StoriesViewerController {
 
     this.currentComments = this.mergeComments(this.currentComments, res.data);
     this.renderComments(storyId, true);
+    res.data.forEach((comment) => this.notifyNewComment(comment));
+  }
+
+  private notifyNewComment(comment: Comment) {
+    if (!comment?.id || this.notifiedCommentIds.has(comment.id)) return;
+    this.notifiedCommentIds.add(comment.id);
+    if (!this.isOpen) return;
+
+    if (document.hidden) {
+      this.pendingBubbleTexts.push(comment.content);
+      if (this.pendingBubbleTexts.length > 5) this.pendingBubbleTexts.shift();
+      return;
+    }
+
+    this.spawnCommentBubble(comment.content);
+  }
+
+  private flushPendingBubbles() {
+    if (!this.isOpen) {
+      this.pendingBubbleTexts = [];
+      return;
+    }
+    const texts = this.pendingBubbleTexts.splice(0);
+    texts.forEach((text, index) => {
+      const timer = setTimeout(() => {
+        if (!this.isOpen) return;
+        this.spawnCommentBubble(text);
+      }, index * 800) as unknown as number;
+      this.activeBubbleTimers.push(timer);
+    });
   }
 
   private triggerFloatingComments(comments: Comment[]) {
+    comments.forEach((comment) => this.notifiedCommentIds.add(comment.id));
+
     // Clear any previous scheduled bubbles
     this.clearBubbleTimers();
 
@@ -1045,6 +1085,8 @@ export class StoriesViewerController {
 
     this.syncUrlWithStory(story.id);
     this.currentComments = [];
+    this.notifiedCommentIds.clear();
+    this.pendingBubbleTexts = [];
     this.connectStoryRoom(story.id);
 
     this.track.innerHTML = "";
