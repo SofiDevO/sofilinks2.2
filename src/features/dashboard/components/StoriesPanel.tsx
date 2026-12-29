@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type {
   Story,
   StoryMediaType,
@@ -11,6 +11,12 @@ import "./dashboard.css";
 interface Props {
   initialStories: Story[];
 }
+
+type PendingMedia = {
+  file: File;
+  mediaType: "video" | "image";
+  previewUrl: string;
+};
 
 async function proxyFetch(path: string, method: string, body?: object) {
   const res = await fetch("/api/dashboard/proxy", {
@@ -61,6 +67,12 @@ export default function StoriesPanel({ initialStories }: Props) {
 
   const videoInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
+  const [pendingMedia, setPendingMedia] = useState<PendingMedia | null>(null);
+
+  useEffect(() => {
+    if (!pendingMedia) return;
+    return () => URL.revokeObjectURL(pendingMedia.previewUrl);
+  }, [pendingMedia]);
 
   const refreshStories = async () => {
     const res = await proxyFetch("/api/v1/stories", "GET");
@@ -87,23 +99,35 @@ export default function StoriesPanel({ initialStories }: Props) {
     // For text: the form stays visible inside the modal
   };
 
-  // Upload flow for video and image
-  const handleFileSelect = async (
+  const handleFileSelect = (
     e: React.ChangeEvent<HTMLInputElement>,
     mediaType: "video" | "image"
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (mediaType === "video" && !file.type.startsWith("video/")) {
-      setError("Solo se permiten archivos de video");
-      return;
-    }
-    if (mediaType === "image" && !file.type.startsWith("image/")) {
-      setError("Solo se permiten archivos de imagen");
+    const expectedType = mediaType === "video" ? "video/mp4" : "image/webp";
+    const expectedExtension = mediaType === "video" ? "mp4" : "webp";
+    if (
+      file.type !== expectedType ||
+      !file.name.toLowerCase().endsWith(`.${expectedExtension}`)
+    ) {
+      const label = mediaType === "video" ? "MP4" : "WebP";
+      setError(`Solo se permiten archivos de ${mediaType === "video" ? "video" : "imagen"} ${label}`);
+      e.target.value = "";
       return;
     }
 
+    setError(null);
+    setPendingMedia({
+      file,
+      mediaType,
+      previewUrl: URL.createObjectURL(file),
+    });
+    e.target.value = "";
+  };
+
+  const uploadMedia = async (file: File, mediaType: "video" | "image") => {
     setIsUploading(true);
     setError(null);
     setUploadProgress("Obteniendo URL de subida...");
@@ -171,6 +195,17 @@ export default function StoriesPanel({ initialStories }: Props) {
       if (videoInputRef.current) videoInputRef.current.value = "";
       if (imageInputRef.current) imageInputRef.current.value = "";
     }
+  };
+
+  const handleConfirmUpload = async () => {
+    if (!pendingMedia) return;
+    const { file, mediaType } = pendingMedia;
+    setPendingMedia(null);
+    await uploadMedia(file, mediaType);
+  };
+
+  const handleCancelUpload = () => {
+    setPendingMedia(null);
   };
 
   // Submit flow for text stories
@@ -262,14 +297,14 @@ export default function StoriesPanel({ initialStories }: Props) {
       <input
         ref={videoInputRef}
         type="file"
-        accept="video/*"
+        accept="video/mp4"
         onChange={(e) => handleFileSelect(e, "video")}
         style={{ display: "none" }}
       />
       <input
         ref={imageInputRef}
         type="file"
-        accept="image/*"
+        accept="image/webp"
         onChange={(e) => handleFileSelect(e, "image")}
         style={{ display: "none" }}
       />
@@ -397,6 +432,76 @@ export default function StoriesPanel({ initialStories }: Props) {
                   </button>
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {pendingMedia && (
+        <div className="story-type-overlay" onClick={handleCancelUpload}>
+          <div
+            className="story-type-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="story-type-modal-header">
+              <h3 className="story-type-modal-title">Confirmar story</h3>
+              <button
+                className="story-type-modal-close"
+                onClick={handleCancelUpload}
+                aria-label="Cerrar"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <div className="story-type-modal-body">
+              <p className="story-confirm-text">
+                {pendingMedia.mediaType === "video"
+                  ? "¿Publicar este video como story?"
+                  : "¿Publicar esta foto como story?"}
+              </p>
+              <div className="story-confirm-preview">
+                {pendingMedia.mediaType === "video" ? (
+                  <video
+                    className="story-confirm-media"
+                    src={pendingMedia.previewUrl}
+                    controls
+                    muted
+                    playsInline
+                  />
+                ) : (
+                  <img
+                    className="story-confirm-media"
+                    src={pendingMedia.previewUrl}
+                    alt="Vista previa de la story"
+                  />
+                )}
+              </div>
+              <p className="story-confirm-filename">{pendingMedia.file.name}</p>
+              <div className="story-type-modal-actions">
+                <button
+                  className="btn-modal-cancel"
+                  onClick={handleCancelUpload}
+                  disabled={isUploading}
+                >
+                  Cancelar
+                </button>
+                <button
+                  className="btn-modal-submit"
+                  onClick={handleConfirmUpload}
+                  disabled={isUploading}
+                >
+                  Publicar story
+                </button>
+              </div>
             </div>
           </div>
         </div>
