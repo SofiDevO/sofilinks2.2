@@ -29,4 +29,13 @@ async function apiFetch(path: string, options: RequestInit) {
   }
 }
 
-export { apiFetch, getPublicHeaders, getAdminHeaders };
+function getWebSocketUrl(path: string) {
+  const url = new URL(path, API_URL);
+  url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+  if (API_KEY) {
+    url.searchParams.set("apiKey", API_KEY);
+  }
+  return url.toString();
+}
+
+export { apiFetch, getPublicHeaders, getAdminHeaders, getWebSocketUrl };

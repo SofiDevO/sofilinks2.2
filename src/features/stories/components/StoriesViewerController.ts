@@ -1,5 +1,6 @@
 import type { Story, Comment } from "../types/stories.types";
 import { storiesService } from "../services/stories.service";
+import { getWebSocketUrl } from "@shared/helpers/stories.helpers";
 
 const MAX_STATIC_DURATION_MS = 10_000;
 const VIDEO_AUTOPLAY_DELAY_MS = 150;
@@ -50,6 +51,14 @@ export class StoriesViewerController {
   private animatedStories = new Set<string>();
   private activeBubbleTimers: number[] = [];
 
+  // Realtime state
+  private roomSocket: WebSocket | null = null;
+  private roomSocketStoryId: string | null = null;
+  private roomReconnectTimer: number | null = null;
+  private hubSocket: WebSocket | null = null;
+  private hubReconnectTimer: number | null = null;
+  private currentComments: Comment[] = [];
+
   constructor() {
     this.modal = document.getElementById("stories-modal")!;
     this.backdrop = document.getElementById("stories-backdrop")!;
@@ -93,6 +102,7 @@ export class StoriesViewerController {
       this.buildProgressSegments();
 
       this.initEvents();
+      this.openStoriesHub();
 
       const requestedId = this.getRequestedStoryId();
       if (requestedId) {
@@ -139,6 +149,14 @@ export class StoriesViewerController {
       this.triggerBtn.style.cursor = "default";
       this.triggerBtn.style.pointerEvents = "none"; // Disable all mouse interactions
     }
+  }
+
+  private activateTrigger() {
+    if (!this.triggerBtn) return;
+    const ring = this.triggerBtn.querySelector(".story-ring") as HTMLElement | null;
+    if (ring) ring.style.display = "";
+    this.triggerBtn.style.cursor = "pointer";
+    this.triggerBtn.style.pointerEvents = "";
   }
 
   private initEvents() {
@@ -394,8 +412,10 @@ export class StoriesViewerController {
     if (!this.isOpen) return;
     this.isOpen = false;
     this.closeCommentsPanel();
+    this.closeRoomSocket();
     this.clearTimers();
     this.stopActiveMedia();
+    this.currentComments = [];
     this.track.innerHTML = "";
     this.modal.classList.remove("is-open");
     this.modal.setAttribute("aria-hidden", "true");
@@ -466,6 +486,280 @@ export class StoriesViewerController {
     window.history.replaceState(window.history.state, "", url.toString());
   }
 
+  // --- Realtime sockets ---
+
+  private connectStoryRoom(storyId: string) {
+    this.closeRoomSocket();
+    this.roomSocketStoryId = storyId;
+    this.openStorySocket(storyId);
+  }
+
+  private openStorySocket(storyId: string) {
+    if (this.roomSocketStoryId !== storyId || !this.isOpen) return;
+
+    const socket = new WebSocket(getWebSocketUrl(`/api/v1/stories/${storyId}/ws`));
+    this.roomSocket = socket;
+
+    socket.addEventListener("message", (event) => {
+      if (this.roomSocketStoryId !== storyId) return;
+      try {
+        this.handleRoomEvent(storyId, JSON.parse(String(event.data)));
+      } catch (error) {
+        console.error("[Stories] Invalid realtime room event", error);
+      }
+    });
+
+    socket.addEventListener("close", () => {
+      if (this.roomSocket !== socket) return;
+      this.roomSocket = null;
+      if (
+        this.roomSocketStoryId === storyId &&
+        this.isOpen &&
+        this.stories[this.currentIndex]?.id === storyId
+      ) {
+        this.roomReconnectTimer = window.setTimeout(() => {
+          this.roomReconnectTimer = null;
+          this.openStorySocket(storyId);
+        }, 2500);
+      }
+    });
+
+    socket.addEventListener("error", () => {
+      try {
+        socket.close();
+      } catch {
+        // Socket is already closed.
+      }
+    });
+  }
+
+  private closeRoomSocket() {
+    if (this.roomReconnectTimer !== null) {
+      window.clearTimeout(this.roomReconnectTimer);
+      this.roomReconnectTimer = null;
+    }
+    this.roomSocketStoryId = null;
+    const socket = this.roomSocket;
+    this.roomSocket = null;
+    if (socket) {
+      try {
+        socket.close(1000, "Story changed");
+      } catch {
+        // Socket is already closed.
+      }
+    }
+  }
+
+  private openStoriesHub() {
+    const socket = new WebSocket(getWebSocketUrl("/api/v1/stories/ws"));
+    this.hubSocket = socket;
+
+    socket.addEventListener("message", (event) => {
+      try {
+        this.handleHubEvent(JSON.parse(String(event.data)));
+      } catch (error) {
+        console.error("[Stories] Invalid realtime hub event", error);
+      }
+    });
+
+    socket.addEventListener("close", () => {
+      if (this.hubSocket !== socket) return;
+      this.hubSocket = null;
+      this.hubReconnectTimer = window.setTimeout(() => {
+        this.hubReconnectTimer = null;
+        this.openStoriesHub();
+      }, 3000);
+    });
+
+    socket.addEventListener("error", () => {
+      try {
+        socket.close();
+      } catch {
+        // Socket is already closed.
+      }
+    });
+  }
+
+  private handleHubEvent(event: any) {
+    if (event?.type === "stories_snapshot" && Array.isArray(event.stories)) {
+      const active = event.stories as Story[];
+      if (this.stories.length === 0) {
+        this.stories = active;
+        if (active.length > 0) this.activateTrigger();
+        this.buildProgressSegments();
+        this.updateNav();
+        return;
+      }
+      active.forEach((story) => {
+        if (!this.stories.some((item) => item.id === story.id)) {
+          this.stories.push(story);
+          this.activateTrigger();
+        }
+      });
+      const activeIds = new Set(active.map((story) => story.id));
+      const removedIds = this.stories
+        .filter((story) => !activeIds.has(story.id))
+        .map((story) => story.id);
+      removedIds.forEach((storyId) => this.removeStoryById(storyId));
+      this.buildProgressSegments();
+      this.updateNav();
+      return;
+    }
+
+    if (event?.type === "story_created" && event.story) {
+      if (!this.stories.some((story) => story.id === event.story.id)) {
+        this.stories.push(event.story);
+        this.activateTrigger();
+        this.buildProgressSegments();
+        this.updateNav();
+      }
+      return;
+    }
+
+    if (event?.type === "story_deleted" && event.storyId) {
+      this.removeStoryById(event.storyId);
+    }
+  }
+
+  private removeStoryById(storyId: string) {
+    const index = this.stories.findIndex((story) => story.id === storyId);
+    if (index === -1) return;
+
+    this.stories.splice(index, 1);
+
+    if (this.stories.length === 0) {
+      if (this.isOpen) this.closeModal();
+      this.buildProgressSegments();
+      this.deactivateTrigger();
+      return;
+    }
+
+    if (!this.isOpen) {
+      this.buildProgressSegments();
+      this.updateNav();
+      return;
+    }
+
+    if (index < this.currentIndex) {
+      this.currentIndex -= 1;
+      this.buildProgressSegments();
+      this.updateNav();
+      return;
+    }
+
+    if (index === this.currentIndex) {
+      this.currentIndex = Math.min(this.currentIndex, this.stories.length - 1);
+      this.buildProgressSegments();
+      this.goToStory(this.currentIndex);
+      return;
+    }
+
+    this.buildProgressSegments();
+    this.updateNav();
+  }
+
+  private handleRoomEvent(storyId: string, event: any) {
+    if (this.stories[this.currentIndex]?.id !== storyId) return;
+
+    switch (event?.type) {
+      case "story_snapshot": {
+        if (typeof event.likesCount === "number") {
+          this.likeCountEl.textContent = event.likesCount.toString();
+        }
+        const comments: Comment[] = Array.isArray(event.comments) ? event.comments : [];
+        this.currentComments = this.mergeComments([], comments);
+        this.renderComments(storyId, true);
+        break;
+      }
+      case "comment_added": {
+        const comment = event.comment as Comment | undefined;
+        if (!comment || this.currentComments.some((item) => item.id === comment.id)) break;
+        this.currentComments = this.mergeComments(this.currentComments, [comment]);
+        this.renderComments(storyId, false);
+        if (this.isOpen && !this.isPaused) {
+          this.spawnCommentBubble(comment.content);
+        }
+        break;
+      }
+      case "comment_deleted": {
+        this.currentComments = this.currentComments.filter(
+          (item) => item.id !== event.commentId,
+        );
+        this.renderComments(storyId, false);
+        break;
+      }
+      case "like_updated": {
+        if (typeof event.likesCount === "number") {
+          this.likeCountEl.textContent = event.likesCount.toString();
+        }
+        break;
+      }
+      case "story_updated": {
+        if (event.story) {
+          const index = this.stories.findIndex((story) => story.id === event.story.id);
+          if (index >= 0) this.stories[index] = event.story;
+        }
+        break;
+      }
+      case "story_deleted": {
+        this.removeStoryById(storyId);
+        break;
+      }
+    }
+  }
+
+  private mergeComments(base: Comment[], incoming: Comment[]): Comment[] {
+    const map = new Map<string, Comment>();
+    base.forEach((comment) => map.set(comment.id, comment));
+    incoming.forEach((comment) => map.set(comment.id, comment));
+    return Array.from(map.values()).sort(
+      (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+    );
+  }
+
+  private renderComments(storyId: string, allowAnimate: boolean) {
+    if (this.stories[this.currentIndex]?.id !== storyId) return;
+
+    const comments = this.currentComments;
+    if (comments.length > 0) {
+      this.commentsCountEl.textContent = comments.length.toString();
+      this.commentsBtn.classList.remove("hidden");
+
+      const fragment = document.createDocumentFragment();
+      comments.forEach((comment) => {
+        const bubble = document.createElement("div");
+        bubble.className = "comment-item-bubble";
+
+        const content = document.createElement("span");
+        content.className = "comment-item-content";
+        content.textContent = comment.content;
+
+        const date = document.createElement("span");
+        date.className = "comment-item-date";
+        date.textContent = new Date(comment.createdAt).toLocaleDateString(undefined, {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+
+        bubble.append(content, date);
+        fragment.appendChild(bubble);
+      });
+      this.commentsListEl.replaceChildren(fragment);
+
+      if (allowAnimate && !this.animatedStories.has(storyId)) {
+        this.animatedStories.add(storyId);
+        this.triggerFloatingComments(comments);
+      }
+    } else {
+      this.commentsBtn.classList.add("hidden");
+      this.commentsCountEl.textContent = "0";
+      const placeholder = document.createElement("p");
+      placeholder.className = "no-comments-placeholder";
+      placeholder.textContent = "Aún no hay respuestas en esta story";
+      this.commentsListEl.replaceChildren(placeholder);
+    }
+  }
+
   // --- Bottom Sheet comments panel ---
 
   private openCommentsPanel() {
@@ -505,49 +799,24 @@ export class StoriesViewerController {
   }
 
   private async loadStoryComments(storyId: string) {
-    // Reset footer comments button state
-    this.commentsBtn.classList.add("hidden");
-    this.commentsCountEl.textContent = "0";
-    this.commentsListEl.innerHTML = `<div class="spinner-container"><span class="spinner"></span></div>`;
+    if (this.currentComments.length === 0) {
+      this.commentsBtn.classList.add("hidden");
+      this.commentsCountEl.textContent = "0";
+      this.commentsListEl.innerHTML = `<div class="spinner-container"><span class="spinner"></span></div>`;
+    }
 
     const res = await storiesService.getComments(storyId);
+    if (this.stories[this.currentIndex]?.id !== storyId) return;
+
     if (!res.success || !res.data) {
-      this.commentsListEl.innerHTML = `<p class="no-comments-placeholder">Error al cargar comentarios</p>`;
+      if (this.currentComments.length === 0) {
+        this.commentsListEl.innerHTML = `<p class="no-comments-placeholder">Error al cargar comentarios</p>`;
+      }
       return;
     }
 
-    const comments = res.data;
-    const count = comments.length;
-
-    // Show button with badge ONLY if comments exist
-    if (count > 0) {
-      this.commentsCountEl.textContent = count.toString();
-      this.commentsBtn.classList.remove("hidden");
-
-      // Render full comments inside Drawer
-      this.commentsListEl.innerHTML = comments
-        .map((c) => {
-          const dateStr = new Date(c.createdAt).toLocaleDateString(undefined, {
-            hour: "2-digit",
-            minute: "2-digit",
-          });
-          return `
-            <div class="comment-item-bubble">
-              <span class="comment-item-content">${c.content}</span>
-              <span class="comment-item-date">${dateStr}</span>
-            </div>
-          `;
-        })
-        .join("");
-
-      // Trigger floating bubbles if they haven't run on this load of the current story
-      if (!this.animatedStories.has(storyId)) {
-        this.animatedStories.add(storyId);
-        this.triggerFloatingComments(comments);
-      }
-    } else {
-      this.commentsListEl.innerHTML = `<p class="no-comments-placeholder">Aún no hay respuestas en esta story</p>`;
-    }
+    this.currentComments = this.mergeComments(this.currentComments, res.data);
+    this.renderComments(storyId, true);
   }
 
   private triggerFloatingComments(comments: Comment[]) {
@@ -775,6 +1044,8 @@ export class StoriesViewerController {
     if (!story) return;
 
     this.syncUrlWithStory(story.id);
+    this.currentComments = [];
+    this.connectStoryRoom(story.id);
 
     this.track.innerHTML = "";
     const slide = document.createElement("div");
