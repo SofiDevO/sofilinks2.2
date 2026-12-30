@@ -5,40 +5,353 @@ import ArrowLink from "@features/social/components/ArrowLink.astro";
 import userData from "@data/user.json";
 import LiveCard from "@features/lives/components/LiveCard.astro";
 import { isLive } from "@features/lives/utils/IsLive";
+
 const { isLiveBroadcast } = await isLive();
 
 export const prerender = true;
 ---
 
-<Layout title="Lives">
-  <main class="relative">
-    <ArrowLink
-      link="/"
-      direction="left"
-      transition="home"
-      class="absolute top-4 left-10"
-      ariaLabel="Back to home"
-    />
-    <Avatar
-      transition="about"
-      hasName={false}
-      name={userData.name}
-      profile__pic={userData.profilePic}
-    />
-    <section class="flex flex-col items-center px-2">
-      <LiveCard isLiveBroadcast={isLiveBroadcast} />
-    </section>
+<Layout
+  title="Lives | Sofi Raccoon"
+  description="Streams de desarrollo web, ideas y conversaciones para aprender y crecer en comunidad."
+>
+  <main class="lives-page">
+    <div class="page-glow" aria-hidden="true"></div>
+    <div class="page-shell">
+      <nav class="page-topline" aria-label="Navegación">
+        <ArrowLink
+          link="/"
+          direction="left"
+          transition="home"
+          ariaLabel="Volver al inicio"
+          class="back-link"
+        />
+        <span class="topline-label">SOFI RACCOON <span aria-hidden="true">/</span> LIVES</span>
+      </nav>
+
+      <header class="hero">
+        <Avatar
+          transition="about"
+          hasName={false}
+          name={userData.name}
+          profile__pic={userData.profilePic}
+        />
+
+        <div class="hero-copy">
+          <p class="eyebrow">DESARROLLO WEB · COMUNIDAD</p>
+          <h1>Aprendemos <span>en vivo.</span></h1>
+          <p class="hero-description">
+            Un espacio para compartir código, experiencias y crecer en compañía.
+          </p>
+        </div>
+
+        <aside
+          class:list={["broadcast-status", { "is-live": isLiveBroadcast }]}
+          aria-label={isLiveBroadcast ? "Transmisión en vivo" : "Próxima transmisión"}
+        >
+          <div class="status-heading">
+            <span class="status-indicator" aria-hidden="true"></span>
+            <span>{isLiveBroadcast ? "EN VIVO AHORA" : "FUERA DEL AIRE"}</span>
+          </div>
+          <strong>{isLiveBroadcast ? "¡Estamos al aire!" : "Próximo directo"}</strong>
+          <p>
+            {
+              isLiveBroadcast
+                ? "Pasa a saludar y únete a la charla."
+                : "Pasa por el canal y activa los avisos."
+            }
+          </p>
+        </aside>
+      </header>
+
+      <section class="stream-section" aria-labelledby="stream-heading">
+        <div class="section-heading">
+          <span class="section-kicker">EL ESPACIO</span>
+          <h2 id="stream-heading">Código, café y buenas charlas.</h2>
+        </div>
+        <LiveCard isLiveBroadcast={isLiveBroadcast} />
+      </section>
+
+      <footer class="page-footer">
+        <span class="footer-mark" aria-hidden="true"></span>
+        <p>Nos vemos en el próximo directo.</p>
+      </footer>
+    </div>
   </main>
 </Layout>
 
 <style>
-  main {
-    min-height: 100dvh;
-    padding: 1rem;
-    padding-top: 0;
+  .lives-page {
+    --lives-accent: #5b17b7;
+    position: relative;
+    isolation: isolate;
     display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: clamp(1.25rem, 4vw, 2.75rem) clamp(1rem, 5vw, 2.5rem) 2rem;
+    overflow: hidden;
+  }
+
+  .page-glow {
+    position: absolute;
+    z-index: -1;
+    top: -22rem;
+    left: 50%;
+    width: min(52rem, 110vw);
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(202 149 255 / 24%), transparent 68%);
+    pointer-events: none;
+  }
+
+  :global(.dark) .lives-page {
+    --lives-accent: #d3a6ff;
+  }
+
+  .page-shell {
+    width: min(100%, 48rem);
+  }
+
+  .page-topline {
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    min-height: 2.75rem;
+    margin-bottom: clamp(2rem, 6vw, 3.75rem);
+  }
+
+  .topline-label,
+  .eyebrow,
+  .section-kicker {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+  }
+
+  .topline-label {
+    color: var(--color-color-text);
+    opacity: 0.72;
+  }
+
+  .topline-label span {
+    padding: 0 0.3rem;
+    color: var(--lives-accent);
+  }
+
+  :global(.page-topline .back-link) {
+    display: inline-flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgb(106 0 255 / 16%);
+    border-radius: 50%;
+    background: var(--color-card);
+    color: var(--lives-accent);
+    box-shadow: 0 4px 14px rgb(20 0 48 / 7%);
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  :global(.page-topline .back-link:hover) {
+    transform: translateX(-2px);
+    box-shadow: 0 6px 18px rgb(20 0 48 / 12%);
+  }
+
+  :global(.page-topline .back-link:focus-visible) {
+    outline: 2px solid var(--lives-accent);
+    outline-offset: 3px;
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr) 12.5rem;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 1.75rem);
+    margin-bottom: clamp(2.5rem, 7vw, 4rem);
+  }
+
+  .hero-copy {
+    min-width: 0;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.8rem;
+    color: var(--lives-accent);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.055em;
+    text-wrap: balance;
+  }
+
+  h1 span {
+    color: var(--lives-accent);
+  }
+
+  .hero-description {
+    max-width: 27rem;
+    margin: 0.85rem 0 0;
+    font-size: 1rem;
+    line-height: 1.55;
+    opacity: 0.76;
+  }
+
+  .broadcast-status {
+    padding: 1rem;
+    border: 1px solid rgb(106 0 255 / 16%);
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--color-card) 86%, #ca95ff);
+    box-shadow: 0 8px 24px rgb(20 0 48 / 7%);
+  }
+
+  .status-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+    color: var(--lives-accent);
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+  }
+
+  .status-indicator,
+  .footer-mark {
+    width: 0.55rem;
+    height: 0.55rem;
+    flex: none;
+    border-radius: 50%;
+    background: #8b75a5;
+  }
+
+  .is-live .status-heading {
+    color: #b4233b;
+  }
+
+  :global(.dark) .is-live .status-heading {
+    color: #ff8291;
+  }
+
+  .is-live .status-indicator {
+    background: #e23b52;
+    animation: status-pulse 1.8s ease-out infinite;
+  }
+
+  .broadcast-status strong {
+    display: block;
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+
+  .broadcast-status p {
+    margin: 0.35rem 0 0;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    opacity: 0.72;
+  }
+
+  .stream-section {
+    padding-top: 1.5rem;
+    border-top: 1px solid rgb(106 0 255 / 14%);
+  }
+
+  .section-heading {
+    margin-bottom: 0.5rem;
+  }
+
+  .section-kicker {
+    color: var(--lives-accent);
+  }
+
+  .section-heading h2 {
+    margin: 0.35rem 0 0;
+    font-size: clamp(1.35rem, 3vw, 1.8rem);
+    font-weight: 750;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .page-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    padding: 2rem 0 0.5rem;
+    color: var(--color-color-text);
+    opacity: 0.72;
+  }
+
+  .footer-mark {
+    width: 0.42rem;
+    height: 0.42rem;
+    background: var(--lives-accent);
+  }
+
+  .page-footer p {
+    margin: 0;
+    font-size: 0.78rem;
+  }
+
+  @keyframes status-pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgb(226 59 82 / 35%);
+    }
+
+    70% {
+      box-shadow: 0 0 0 0.4rem rgb(226 59 82 / 0%);
+    }
+
+    100% {
+      box-shadow: 0 0 0 0 rgb(226 59 82 / 0%);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .hero {
+      grid-template-columns: 10rem minmax(0, 1fr);
+      row-gap: 1.25rem;
+    }
+
+    .broadcast-status {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .page-topline {
+      margin-bottom: 1.75rem;
+    }
+
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      text-align: center;
+    }
+
+    .hero-copy {
+      max-width: 24rem;
+    }
+
+    .hero-description {
+      margin-inline: auto;
+    }
+
+    .broadcast-status {
+      width: 100%;
+      text-align: left;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .is-live .status-indicator {
+      animation: none;
+    }
   }
 </style>

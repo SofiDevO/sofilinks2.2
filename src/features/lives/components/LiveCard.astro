@@ -1,100 +1,311 @@
 ---
 import AboutTwitch from "@data/aboutTwitch.mdx";
-const { class: className, isLiveBroadcast, ...props } = Astro.props;
+import userData from "@data/user.json";
+import Button from "@shared/components/Button.astro";
 
+const { isLiveBroadcast } = Astro.props;
 ---
 
+<article class:list={["stream-card", { "is-live": isLiveBroadcast }]}>
+  <div class="stream-copy">
+    <p class="channel-eyebrow">
+      <span class="channel-dot" aria-hidden="true"></span>
+      TWITCH · SOFIDEV
+    </p>
 
-<article
-id="card"
-class="group shadow-shadow-cards bg-gradient-to-t from-[#CA95FF] to-white border-[1.8px] border-[#D6ACFF] shadow-[0_1px_6.7px_0] px-4 py-10 rounded-xl h-auto mt-10 content flex flex-col lg:flex-row text-left flex-wrap justify-between items-center lg:items-start gap-6 lg:gap-2"
->
-<div
-  class="flex-1  lg:min-w-[27rem] prose dark:prose-invert prose-p:text-left prose-p:text-black prose-p:font-semibold prose-img:rounded-xl text-pretty  prose-h3:text-indigo-600 prose-h3:my-3"
->
-  <AboutTwitch />
-</div>
-<div
-  class="relative flex-1 w-40 h-full lg:w-[244px] flex flex-col items-center justify-center"
->
-  <img
-    class={`icon max-w-40 h-auto ${isLiveBroadcast ? "active" : ""}`}
-    src="/img/TwitchCaja.png"
-    alt="Social media icon"
-  />
+    <AboutTwitch />
 
-  <div
-    class="absolute top-20 right-30 lg:right-20 lg:top-10 xl:right-40 overflow-hidden rounded-full w-20 h-20 lg:w-30 lg:h-30 bg-caracol group-hover:bg-gradient-to-b from-caracol to-darkpurple transition-all duration-200 ease-in-out"
-  >
-    <img
-      src="https://avatars.githubusercontent.com/u/102200061?v=4"
-      alt=""
-      class="w-full h-full object-cover  transition-transform duration-200 ease-in-out rounded-full"
+    <div class="stream-schedule">
+      <span class="schedule-label">PRÓXIMOS DIRECTOS</span>
+      <strong>Miércoles · Viernes · Domingos</strong>
+      <span>8:00 PM <span aria-hidden="true">/</span> GMT-6</span>
+    </div>
+
+    <Button
+      content="Visitar canal en Twitch"
+      href={userData.twitch}
+      class="stream-cta"
+      aria-label="Visitar el canal de Sofi en Twitch (se abre en una pestaña nueva)"
     />
   </div>
-</div>
+
+  <div class="stream-art" aria-hidden="true">
+    <span class="art-orbit orbit-outer"></span>
+    <span class="art-orbit orbit-inner"></span>
+    <img
+      class="twitch-art"
+      src="/img/TwitchCaja.png"
+      alt=""
+      width="272"
+      height="272"
+    />
+    <img
+      class="creator-avatar"
+      src={userData.profilePic}
+      alt=""
+      width="76"
+      height="76"
+    />
+    <span class="art-caption">
+      <span class="art-caption-dot"></span>
+      {isLiveBroadcast ? "Sofi está en vivo" : "Nos vemos en Twitch"}
+    </span>
+  </div>
 </article>
 
-
 <style>
+  .stream-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 13rem;
+    align-items: stretch;
+    gap: clamp(1.25rem, 4vw, 2rem);
+    width: 100%;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    overflow: hidden;
+    border: 1px solid rgb(106 0 255 / 18%);
+    border-radius: 1.5rem;
+    background: linear-gradient(
+      135deg,
+      var(--color-card) 0%,
+      color-mix(in srgb, var(--color-card) 84%, #ca95ff) 100%
+    );
+    box-shadow: 0 16px 40px rgb(20 0 48 / 10%);
+  }
 
-    .icon.active {
-      -webkit-animation: pulse-1 0.3s linear infinite both;
-      animation: pulse-1 0.3s linear infinite both;
+  :global(.dark) .stream-card {
+    border-color: rgb(211 166 255 / 25%);
+    box-shadow: 0 16px 40px rgb(0 0 0 / 24%);
+  }
+
+  .stream-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .channel-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0 0 0.75rem;
+    color: #5b17b7;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+  }
+
+  :global(.dark) .channel-eyebrow {
+    color: #d3a6ff;
+  }
+
+  .channel-dot,
+  .art-caption-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    flex: none;
+    border-radius: 50%;
+    background: #8b75a5;
+  }
+
+  .is-live .channel-dot,
+  .is-live .art-caption-dot {
+    background: #e23b52;
+    box-shadow: 0 0 0 0.25rem rgb(226 59 82 / 12%);
+  }
+
+  .stream-copy :global(h3) {
+    margin: 0;
+    color: var(--color-color-text);
+    font-size: clamp(1.4rem, 3vw, 1.8rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  .stream-copy :global(p) {
+    max-width: 38rem;
+    margin: 0.8rem 0 0;
+    color: var(--color-color-text);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    opacity: 0.82;
+  }
+
+  .stream-schedule {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin-top: 1.25rem;
+    padding-left: 0.85rem;
+    border-left: 2px solid #a87be0;
+  }
+
+  .schedule-label {
+    color: #5b17b7;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+  }
+
+  :global(.dark) .schedule-label {
+    color: #d3a6ff;
+  }
+
+  .stream-schedule strong {
+    color: var(--color-color-text);
+    font-size: 0.9rem;
+  }
+
+  .stream-schedule > span:last-child {
+    color: var(--color-color-text);
+    font-size: 0.78rem;
+    opacity: 0.7;
+  }
+
+  .stream-schedule > span:last-child span {
+    padding: 0 0.2rem;
+    color: #5b17b7;
+  }
+
+  :global(.dark) .stream-schedule > span:last-child span {
+    color: #d3a6ff;
+  }
+
+  .stream-copy :global(.stream-cta) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.9rem;
+    margin-top: 1.35rem;
+    padding: 0.75rem 1.2rem;
+    border: 0;
+    border-radius: 999px;
+    background: #5b17b7;
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 750;
+    text-decoration: none;
+    box-shadow: 0 7px 18px rgb(91 23 183 / 24%);
+    transition:
+      transform 160ms ease,
+      background-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .stream-copy :global(.stream-cta:hover) {
+    transform: translateY(-2px);
+    background: #45108e;
+    box-shadow: 0 10px 24px rgb(91 23 183 / 28%);
+  }
+
+  .stream-copy :global(.stream-cta:focus-visible) {
+    outline: 3px solid #a87be0;
+    outline-offset: 3px;
+  }
+
+  .stream-art {
+    position: relative;
+    display: grid;
+    min-height: 17rem;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 62%);
+    border-radius: 1.15rem;
+    background:
+      radial-gradient(circle at 50% 44%, rgb(255 255 255 / 48%), transparent 58%),
+      linear-gradient(145deg, #be8af4, #6a00ff 78%);
+  }
+
+  .art-orbit {
+    position: absolute;
+    aspect-ratio: 1;
+    border: 1px solid rgb(255 255 255 / 28%);
+    border-radius: 50%;
+  }
+
+  .orbit-outer {
+    width: 14rem;
+  }
+
+  .orbit-inner {
+    width: 10rem;
+  }
+
+  .twitch-art {
+    position: relative;
+    z-index: 1;
+    width: 6.5rem;
+    height: 6.5rem;
+    border: 5px solid rgb(255 255 255 / 90%);
+    border-radius: 1.5rem;
+    box-shadow: 0 16px 32px rgb(20 0 48 / 22%);
+    transform: rotate(-6deg);
+  }
+
+  .creator-avatar {
+    position: absolute;
+    z-index: 2;
+    right: 1rem;
+    bottom: 2.8rem;
+    width: 4.25rem;
+    height: 4.25rem;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 8px 18px rgb(20 0 48 / 24%);
+  }
+
+  .art-caption {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2rem;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid rgb(255 255 255 / 22%);
+    border-radius: 999px;
+    background: rgb(20 0 48 / 52%);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    backdrop-filter: blur(8px);
+  }
+
+  .art-caption-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    background: rgb(255 255 255 / 60%);
+  }
+
+  .is-live .art-caption-dot {
+    background: #ff8291;
+    box-shadow: 0 0 0 0.2rem rgb(255 130 145 / 16%);
+  }
+
+  @media (max-width: 600px) {
+    .stream-card {
+      grid-template-columns: minmax(0, 1fr);
     }
-    #card:hover .icon.active {
-      animation-play-state: paused;
+
+    .stream-art {
+      min-height: 13rem;
     }
-    @keyframes pulse {
-      0% {
-        -webkit-transform: translate(0);
-        transform: translate(0);
-      }
-      20% {
-        -webkit-transform: translate(-2px, 2px);
-        transform: translate(-2px, 2px);
-      }
-      40% {
-        -webkit-transform: translate(-2px, -2px);
-        transform: translate(-2px, -2px);
-      }
-      60% {
-        -webkit-transform: translate(2px, 2px);
-        transform: translate(2px, 2px);
-      }
-      80% {
-        -webkit-transform: translate(2px, -2px);
-        transform: translate(2px, -2px);
-      }
-      100% {
-        -webkit-transform: translate(0);
-        transform: translate(0);
-      }
+
+    .orbit-outer {
+      width: 12rem;
     }
-    @keyframes pulse-1 {
-      0% {
-        -webkit-transform: translate(0);
-        transform: translate(0);
-      }
-      20% {
-        -webkit-transform: translate(-2px, 2px);
-        transform: translate(-2px, 2px);
-      }
-      40% {
-        -webkit-transform: translate(-2px, -2px);
-        transform: translate(-2px, -2px);
-      }
-      60% {
-        -webkit-transform: translate(2px, 2px);
-        transform: translate(2px, 2px);
-      }
-      80% {
-        -webkit-transform: translate(2px, -2px);
-        transform: translate(2px, -2px);
-      }
-      100% {
-        -webkit-transform: translate(0);
-        transform: translate(0);
-      }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stream-copy :global(.stream-cta) {
+      transition: none;
     }
-  </style>
+  }
+</style>
